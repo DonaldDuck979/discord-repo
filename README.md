@@ -22,8 +22,8 @@ picks up the change within about 15 seconds, with no restart and no reinstall.
    a password. Nothing secret is stored here (no tokens, no account details), and nobody
    will find it unless you share the link.
 2. **Add the signing secret.** In the repo: *Settings › Secrets and variables › Actions ›
-   New repository secret*. Name it `KEYSTORE_PASSWORD` and use the **same value as in
-   Universal Hub** (this app uses the same signing key).
+   New repository secret*. Name it `KEYSTORE_PASSWORD`: the password of the signing key in `android/signing/`
+   (Universal Hub uses the same key and password).
 3. **Build it.** Go to the *Actions* tab and run *Build app update* (or push any change
    to `android/`). When it's done, there's a new release with `DiscordMod.apk`.
 4. **Install it** on your phone from the release page. Android asks you to allow installs

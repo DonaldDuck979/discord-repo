@@ -36,7 +36,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::Add the KEYSTORE_PASSWORD secret (repo Settings > Secrets and variables > Actions). It's the same one Universal Hub uses."
+            echo "::error::Add the KEYSTORE_PASSWORD secret (repo Settings > Secrets and variables > Actions). It must match the key in android/signing/"
             exit 1
           fi
 

@@ -32,7 +32,7 @@ android {
 
     signingConfigs {
         release {
-            // Same key as Universal Hub, so the same KEYSTORE_PASSWORD secret works.
+            // Shared with Universal Hub: same key file and KEYSTORE_PASSWORD secret.
             storeFile file("../signing/universal-hub.keystore")
             storePassword keystorePassword
             keyAlias "hub"
