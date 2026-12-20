@@ -5,7 +5,7 @@
 // setInterval/addEventListener: they clean up by themselves when a new version loads.
 // If this file has a mistake, the app tells you and keeps running the last version that worked.
 
-const VERSION = 'glass 3';     // change this and commit to see a live update arrive
+const VERSION = 'glass 4';     // change this and commit to see a live update arrive
 
 // ---------------------------------------------------------------- settings
 // Phone held upright: chat fills the screen and servers/channels slide in from the left.
@@ -60,6 +60,7 @@ function scan() {
     tag(page, 'page');
     tag(sidebar.parentElement, 'content');
     tag(find('panels', sidebar), 'panels');
+    tag(find('sidebarList', sidebar), 'list');
     // The dim layer must sit right next to the panel, or it would cover it.
     if (scrim.nextElementSibling !== sidebar) sidebar.parentElement.insertBefore(scrim, sidebar);
   }
