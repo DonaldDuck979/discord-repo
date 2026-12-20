@@ -1,0 +1,49 @@
+# One-time: makes a new app signing key using the KEYSTORE_PASSWORD secret,
+# and saves the key file to android/signing/. The password itself never leaves GitHub.
+name: Make signing key (one time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  make-key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the password secret
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ ${#KEYSTORE_PASSWORD} -lt 6 ]; then
+            echo "::error::Add a KEYSTORE_PASSWORD secret of at least 6 characters first (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Make the key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          rm -f android/signing/universal-hub.keystore
+          keytool -genkeypair -noprompt \
+            -keystore android/signing/universal-hub.keystore -storetype PKCS12 \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD \
+            -alias hub -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=DonaldDuck979 apps"
+          keytool -list -keystore android/signing/universal-hub.keystore -storepass:env KEYSTORE_PASSWORD | grep -i "hub"
+
+      - name: Save it to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/signing/universal-hub.keystore
+          git commit -m "New app signing key"
+          git push
