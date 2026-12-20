@@ -175,9 +175,10 @@ html, body, #app-mount, [data-dmod="bg"] {
   backdrop-filter: var(--dmod-glass-blur);
 }
 
-/* glossy "aqua" buttons, the 2000s way */
-button:is([class*="colorBrand_"], [class*="brand_"]),
-:is([class^="lookFilled_"], [class*=" lookFilled_"]):is([class*="colorBrand_"]) {
+/* glossy "aqua" buttons, the 2000s way. Text buttons only: icon buttons (like the chat
+   bubble in voice channels) have an aria-label instead of text and keep Discord's look. */
+button:is([class*="colorBrand_"], [class*="brand_"]):not([aria-label]),
+:is([class^="lookFilled_"], [class*=" lookFilled_"]):is([class*="colorBrand_"]):not([aria-label]) {
   background: linear-gradient(180deg, #8ff6ff 0%, #2fc3ea 48%, #138fc0 52%, #1aa9d6 100%) !important;
   color: #032238 !important;
   border: 1px solid rgba(255,255,255,.55) !important;
