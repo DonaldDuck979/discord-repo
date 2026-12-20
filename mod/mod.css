@@ -1,55 +1,269 @@
 /*
- * Your Discord theme.
- * Edit this on GitHub and commit: the app swaps it in within about 15 seconds, no restart.
+ * Liquid Glass · 2000s future-utopia theme + phone layout.
+ * Edit and commit: the app swaps it in within about 15 seconds, no restart.
  *
- * Discord renames its color variables now and then, so both the older and the newer names
- * are listed. A name Discord doesn't use simply does nothing.
+ * mod.js tags Discord's main pieces with data-dmod="sidebar" / "page" / "guilds" / "panels" /
+ * "topbar" / "bg", so these rules keep working when Discord renames its classes.
+ * Turn Discord's own theme to plain Dark (Settings › Appearance) so its colors don't fight these.
  * (@import doesn't work here: put everything in this file.)
  */
 
-/* ---------------------------------------------------------------- your colors */
+/* ================================================================ your colors */
 :root {
-  --dmod-bg-deepest: #0e1018;   /* server list, behind everything */
-  --dmod-bg-deep:    #141824;   /* channel list, sidebars */
-  --dmod-bg:         #1a1f2e;   /* chat area */
-  --dmod-bg-raised:  #222838;   /* popups, menus, message box */
-  --dmod-accent:     #ff7a59;   /* buttons, links, highlights */
+  --dmod-sky-1: #04203f;          /* deep night-ocean at the top */
+  --dmod-sky-2: #08467a;
+  --dmod-sky-3: #0a6f8f;
+  --dmod-sky-4: #0d8f7a;          /* sea-green at the bottom */
+  --dmod-glow-aqua: 120, 230, 255;
+  --dmod-glow-mint: 90, 255, 190;
+  --dmod-glow-blue: 40, 130, 255;
+
+  --dmod-accent: #5ff3ff;         /* links, highlights */
+  --dmod-accent-2: #19b5d9;       /* buttons */
+  --dmod-lime: #b6ff6b;
+
+  --dmod-glass: rgba(170, 225, 255, 0.10);
+  --dmod-glass-strong: rgba(8, 34, 62, 0.62);
+  --dmod-glass-edge: rgba(255, 255, 255, 0.28);
+  --dmod-glass-blur: blur(22px) saturate(170%);
+  --dmod-radius: 22px;
 }
 
-/* ---------------------------------------------------------------- applied to Discord */
+/* ================================================================ Discord's colors → glass */
 html.theme-dark, .theme-dark,
 html.theme-darker, .theme-darker,
-html.theme-midnight, .theme-midnight {
-  /* older names */
-  --background-tertiary:       var(--dmod-bg-deepest) !important;
-  --background-secondary:      var(--dmod-bg-deep) !important;
-  --background-secondary-alt:  var(--dmod-bg-deep) !important;
-  --background-primary:        var(--dmod-bg) !important;
-  --background-floating:       var(--dmod-bg-raised) !important;
-  --channeltextarea-background: var(--dmod-bg-raised) !important;
+html.theme-midnight, .theme-midnight,
+html.custom-theme-background, .custom-theme-background {
+  /* see-through layers so the sky shows */
+  --background-base-lowest: transparent !important;
+  --background-base-lower: transparent !important;
+  --background-base-low: transparent !important;
+  --background-tertiary: transparent !important;
+  --background-secondary: transparent !important;
+  --background-secondary-alt: rgba(255, 255, 255, 0.06) !important;
+  --background-primary: transparent !important;
+  --chat-background-default: rgba(3, 18, 36, 0.38) !important;
+  --app-frame-background: transparent !important;
 
-  /* newer names */
-  --background-base-lowest:    var(--dmod-bg-deepest) !important;
-  --background-base-lower:     var(--dmod-bg-deep) !important;
-  --background-base-low:       var(--dmod-bg-deep) !important;
-  --chat-background-default:   var(--dmod-bg) !important;
-  --background-surface-high:   var(--dmod-bg-raised) !important;
-  --background-surface-higher: var(--dmod-bg-raised) !important;
-  --background-surface-highest: var(--dmod-bg-raised) !important;
+  /* raised things: popups, menus, cards */
+  --background-surface-high: var(--dmod-glass-strong) !important;
+  --background-surface-higher: var(--dmod-glass-strong) !important;
+  --background-surface-highest: rgba(14, 52, 88, 0.78) !important;
+  --background-floating: var(--dmod-glass-strong) !important;
+  --channeltextarea-background: rgba(255, 255, 255, 0.09) !important;
+
+  /* hover / selected rows */
+  --background-mod-subtle: rgba(160, 230, 255, 0.08) !important;
+  --background-mod-normal: rgba(160, 230, 255, 0.14) !important;
+  --background-mod-strong: rgba(160, 230, 255, 0.22) !important;
 
   /* accent */
-  --brand-500:        var(--dmod-accent) !important;
-  --brand-experiment: var(--dmod-accent) !important;
-  --text-link:        var(--dmod-accent) !important;
+  --brand-500: var(--dmod-accent-2) !important;
+  --brand-experiment: var(--dmod-accent-2) !important;
+  --text-link: var(--dmod-accent) !important;
+
+  /* lines */
+  --border-subtle: rgba(255, 255, 255, 0.10) !important;
+  --border-normal: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* These don't depend on Discord's variable names, so they always show. */
-::selection {
-  background: var(--dmod-accent);
-  color: #fff;
+/* Nitro gradient themes paint their own background: cover it with ours */
+html.custom-theme-background body,
+html.custom-theme-background #app-mount {
+  background: var(--dmod-sky-1) !important;
 }
 
+/* ================================================================ the sky */
+html, body, #app-mount, [data-dmod="bg"] {
+  background:
+    radial-gradient(130% 70% at 12% 4%, rgba(var(--dmod-glow-aqua), 0.50), transparent 60%),
+    radial-gradient(90% 60% at 92% 30%, rgba(var(--dmod-glow-mint), 0.30), transparent 62%),
+    radial-gradient(120% 70% at 50% 108%, rgba(var(--dmod-glow-blue), 0.55), transparent 60%),
+    linear-gradient(165deg, var(--dmod-sky-1) 0%, var(--dmod-sky-2) 42%, var(--dmod-sky-3) 74%, var(--dmod-sky-4) 100%)
+    fixed !important;
+}
+
+/* floating glass bubbles */
+[data-dmod="bg"]::after {
+  content: '';
+  position: fixed;
+  inset: -10% 0 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,.85) 0 3%, rgba(190,245,255,.30) 9%, rgba(120,220,255,.08) 22%, transparent 32%) 8% 18% / 150px 150px no-repeat,
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,.80) 0 3%, rgba(190,255,230,.28) 9%, rgba(120,255,200,.07) 22%, transparent 32%) 88% 46% / 220px 220px no-repeat,
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,.75) 0 3%, rgba(190,235,255,.25) 9%, rgba(120,200,255,.06) 22%, transparent 32%) 22% 82% / 120px 120px no-repeat,
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,.70) 0 3%, rgba(200,255,220,.22) 9%, transparent 30%) 70% 8% / 80px 80px no-repeat;
+  animation: dmod-drift 26s ease-in-out infinite alternate;
+  opacity: .9;
+}
+
+@keyframes dmod-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -6%, 0); }
+}
+
+/* ================================================================ glass pieces */
+/* top bar */
+[data-dmod="topbar"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02)) !important;
+  border-bottom: 1px solid var(--dmod-glass-edge);
+}
+
+/* server + channel list */
+[data-dmod="sidebar"] {
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 40%, rgba(120,220,255,.06)) !important;
+  -webkit-backdrop-filter: var(--dmod-glass-blur);
+  backdrop-filter: var(--dmod-glass-blur);
+  border: 1px solid var(--dmod-glass-edge);
+  border-left: none;
+  border-radius: 0 var(--dmod-radius) 0 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset -1px 0 0 rgba(255,255,255,.12),
+    0 10px 40px rgba(0, 18, 40, .45);
+}
+
+/* user panel at the bottom of the sidebar */
+[data-dmod="panels"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05)) !important;
+  border: 1px solid var(--dmod-glass-edge) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.40);
+  margin: 8px !important;
+  width: calc(100% - 16px) !important;
+  overflow: hidden;
+}
+
+/* chat header bar and message box: glass pills */
+:is([class^="subtitleContainer_"], [class*=" subtitleContainer_"]) {
+  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)) !important;
+  border-bottom: 1px solid var(--dmod-glass-edge) !important;
+}
+:is([class^="channelTextArea_"], [class*=" channelTextArea_"]) {
+  border-radius: 24px !important;
+  border: 1px solid var(--dmod-glass-edge) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)) !important;
+  -webkit-backdrop-filter: var(--dmod-glass-blur);
+  backdrop-filter: var(--dmod-glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 24px rgba(0, 20, 40, .35);
+}
+:is([class^="channelTextArea_"], [class*=" channelTextArea_"]) > div { background: transparent !important; }
+
+/* popups, menus, tooltips, modals */
+[role="menu"], [role="tooltip"],
+:is([class^="popout_"], [class*=" popout_"]),
+:is([class^="autocomplete_"], [class*=" autocomplete_"]) {
+  border-radius: 18px !important;
+  border: 1px solid var(--dmod-glass-edge) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 40px rgba(0, 16, 36, .5) !important;
+}
+[role="tooltip"],
+:is([class^="autocomplete_"], [class*=" autocomplete_"]) {
+  -webkit-backdrop-filter: var(--dmod-glass-blur);
+  backdrop-filter: var(--dmod-glass-blur);
+}
+
+/* glossy "aqua" buttons, the 2000s way */
+button:is([class*="colorBrand_"], [class*="brand_"]),
+:is([class^="lookFilled_"], [class*=" lookFilled_"]):is([class*="colorBrand_"]) {
+  background: linear-gradient(180deg, #8ff6ff 0%, #2fc3ea 48%, #138fc0 52%, #1aa9d6 100%) !important;
+  color: #032238 !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 4px 14px rgba(25, 181, 217, .45) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+
+/* unread / mention pills glow */
+:is([class^="numberBadge_"], [class*=" numberBadge_"]) {
+  box-shadow: 0 0 8px rgba(255, 90, 90, .7);
+}
+
+/* ================================================================ details */
+::selection { background: var(--dmod-accent); color: #032238; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--dmod-accent) !important;
+  background: linear-gradient(180deg, var(--dmod-accent), var(--dmod-accent-2)) !important;
   border-radius: 8px !important;
+  border: none !important;
 }
+::-webkit-scrollbar-track { background: transparent !important; }
+
+/* things mod.js was asked to hide (Nitro/Shop/Quests links, promo banners, download button) */
+[data-dmod-hide] { display: none !important; }
+
+/* ================================================================ phone layout (portrait) */
+/* Chat fills the screen; servers + channels slide in from the left. */
+html.dmod-phone body,
+html.dmod-phone .refresh-title-bar-small {
+  --custom-app-top-bar-height: 44px !important;
+}
+
+html.dmod-phone [data-dmod="sidebar"] {
+  position: fixed !important;
+  z-index: 300 !important;
+  top: var(--custom-app-top-bar-height, 44px);
+  bottom: 0;
+  left: 0;
+  width: min(88vw, 420px) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(calc(-100% - 24px));
+  transition: transform .34s cubic-bezier(.2, .9, .25, 1);
+  will-change: transform;
+}
+html.dmod-phone.dmod-open [data-dmod="sidebar"] { transform: none; }
+
+html.dmod-phone [data-dmod="page"] {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* the dim layer behind the open panel */
+#dmod-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 299;
+  background: rgba(0, 14, 32, .35);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+html.dmod-phone.dmod-open #dmod-scrim { opacity: 1; pointer-events: auto; }
+
+/* ☰ button in the top bar */
+#dmod-menu {
+  display: none;
+  position: fixed;
+  z-index: 301;
+  top: 4px;
+  left: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--dmod-glass-edge);
+  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 14px rgba(0, 20, 40, .35);
+  -webkit-backdrop-filter: var(--dmod-glass-blur);
+  backdrop-filter: var(--dmod-glass-blur);
+  padding: 0;
+  cursor: pointer;
+}
+html.dmod-phone #dmod-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#dmod-menu span {
+  display: block;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transition: transform .3s, opacity .3s;
+}
+html.dmod-open #dmod-menu span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+html.dmod-open #dmod-menu span:nth-child(2) { opacity: 0; }
+html.dmod-open #dmod-menu span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }

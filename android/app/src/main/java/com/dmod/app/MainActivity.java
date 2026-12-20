@@ -337,9 +337,16 @@ public class MainActivity extends Activity implements ModSync.Listener {
     }
 
     // ---------------------------------------------------------------- back button
+    /**
+     * Asks the mod first (it may close a popup or slide the channel list in), then falls back
+     * to going back a page, then to leaving the app (Discord keeps running in the background).
+     */
     private void handleBack() {
-        if (web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);   // keep Discord running instead of closing it
+        web.evaluateJavascript("(window.DMod && DMod._back) ? DMod._back() : 'default'", result -> {
+            if ("\"handled\"".equals(result)) return;
+            if (!"\"exit\"".equals(result) && web.canGoBack()) web.goBack();
+            else moveTaskToBack(true);
+        });
     }
 
     @Override

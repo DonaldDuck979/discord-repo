@@ -19,6 +19,7 @@
   var cssHash = '';
   var jsHash = '';
   var cleanups = [];
+  var backHandlers = [];
   var state = { ok: false, error: '' };
   var toastBox = null;
 
@@ -62,7 +63,7 @@
       if (!toastBox || !toastBox.isConnected) {
         toastBox = document.createElement('div');
         toastBox.id = 'dmod-toasts';
-        toastBox.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);' +
+        toastBox.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);' +
           'z-index:2147483647;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';
         (document.body || document.documentElement).appendChild(toastBox);
       }
@@ -113,7 +114,7 @@
 
   // ------------------------------------------------------------------ the toolkit mod.js uses
   var DMod = {
-    version: 1,
+    version: 2,
     platform: native ? 'android' : 'desktop',
 
     log: log,
@@ -131,9 +132,26 @@
 
     /** setTimeout that's cancelled if mod.js is replaced first. */
     timeout: function (fn, ms) {
-      var id = setTimeout(fn, ms);
-      cleanups.push(function () { clearTimeout(id); });
+      var cancel = function () { clearTimeout(id); };
+      var id = setTimeout(function () {
+        var i = cleanups.indexOf(cancel);
+        if (i !== -1) cleanups.splice(i, 1);
+        try { fn(); } catch (e) { log('timeout error: ' + e); }
+      }, ms);
+      cleanups.push(cancel);
       return id;
+    },
+
+    /**
+     * Back button (phone). fn returns true if it dealt with it, 'exit' to leave the app,
+     * or false to let the app do its normal thing. Newest handler is asked first.
+     */
+    onBack: function (fn) {
+      backHandlers.push(fn);
+      cleanups.push(function () {
+        var i = backHandlers.indexOf(fn);
+        if (i !== -1) backHandlers.splice(i, 1);
+      });
     },
 
     /** addEventListener that's removed when mod.js is replaced. */
@@ -220,6 +238,16 @@
       } else if (!state.ok) {
         toast('mod.js crashed: ' + state.error.split('\n')[0], 6000);
       }
+    },
+    _back: function () {
+      for (var i = backHandlers.length - 1; i >= 0; i--) {
+        try {
+          var r = backHandlers[i]();
+          if (r === 'exit') return 'exit';
+          if (r) return 'handled';
+        } catch (e) { log('back handler error: ' + e); }
+      }
+      return 'default';
     },
     _status: function () {
       return JSON.stringify({ css: cssHash, js: jsHash, ok: state.ok, error: state.error });
