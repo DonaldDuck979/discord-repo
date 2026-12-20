@@ -1,0 +1,63 @@
+plugins {
+    id "com.android.application"
+}
+
+// Version numbers and the GitHub addresses come from the GitHub build (see .github/workflows).
+// Building anywhere else gives version 1 with live updates turned off (it uses the built-in mod).
+def env = System.getenv()
+def appVersion = (env.APP_VERSION_CODE ?: "1").toInteger()
+def repo = env.GITHUB_REPOSITORY ?: ""
+def branch = env.GITHUB_REF_NAME ?: "main"
+def updateUrl = repo ? "https://github.com/${repo}/releases/latest/download/update.json" : ""
+def keystorePassword = env.KEYSTORE_PASSWORD ?: ""
+
+android {
+    namespace "com.dmod.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.dmod.app"
+        minSdk 28
+        targetSdk 35
+        versionCode appVersion
+        versionName "1.${appVersion}"
+        buildConfigField "String", "UPDATE_URL", "\"${updateUrl}\""
+        buildConfigField "String", "REPO", "\"${repo}\""
+        buildConfigField "String", "BRANCH", "\"${branch}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            // Same key as Universal Hub, so the same KEYSTORE_PASSWORD secret works.
+            storeFile file("../signing/universal-hub.keystore")
+            storePassword keystorePassword
+            keyAlias "hub"
+            keyPassword keystorePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Without the password (local test builds), fall back to the debug key.
+            signingConfig keystorePassword ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Build the loader and the current mod into the app (the mod is used until the first live update).
+tasks.register("copyModFiles", Copy) {
+    from("../../loader/loader.js")
+    from("../../mod") { into "mod" }
+    into("src/main/assets")
+}
+preBuild.dependsOn("copyModFiles")

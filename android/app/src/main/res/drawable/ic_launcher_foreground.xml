@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- bubble -->
+    <path android:fillColor="#FF7A59"
+        android:pathData="M36,32h36a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8H52l-12,10v-10h-4a8,8 0,0 1,-8 -8V40a8,8 0,0 1,8 -8z" />
+    <!-- three dots -->
+    <path android:fillColor="#141824"
+        android:pathData="M44,51m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0M54,51m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0M64,51m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+</vector>

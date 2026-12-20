@@ -1,0 +1,76 @@
+# Builds the Android app and publishes it as an update, but only when the app itself changed.
+#   - changes in mod/              -> NOT built here. The app downloads them live (about 15 s).
+#   - changes in android/, loader/ -> new APK; the app offers a one-tap install next time it opens.
+name: Build app update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "loader/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, used to count versions
+
+      - name: Work out the version number
+        id: v
+        run: echo "app=$(git rev-list --count HEAD -- android loader)" >> "$GITHUB_OUTPUT"
+
+      - name: Check the signing password secret
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add the KEYSTORE_PASSWORD secret (repo Settings > Secrets and variables > Actions). It's the same one Universal Hub uses."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Build the app
+        working-directory: android
+        env:
+          APP_VERSION_CODE: ${{ steps.v.outputs.app }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Package the update
+        env:
+          APP: ${{ steps.v.outputs.app }}
+          BASE: https://github.com/${{ github.repository }}/releases/download/build-${{ github.run_number }}
+        run: |
+          mkdir dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/DiscordMod.apk
+          printf '{"versionCode": %s, "versionName": "1.%s", "url": "%s/DiscordMod.apk"}\n' \
+            "$APP" "$APP" "$BASE" > dist/update.json
+          cat dist/update.json
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Discord Mod 1.${{ steps.v.outputs.app }}
+          body: ${{ github.event.head_commit.message }}
+          make_latest: "true"
+          files: dist/*

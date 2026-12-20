@@ -1,0 +1,55 @@
+/*
+ * Your Discord theme.
+ * Edit this on GitHub and commit: the app swaps it in within about 15 seconds, no restart.
+ *
+ * Discord renames its color variables now and then, so both the older and the newer names
+ * are listed. A name Discord doesn't use simply does nothing.
+ * (@import doesn't work here: put everything in this file.)
+ */
+
+/* ---------------------------------------------------------------- your colors */
+:root {
+  --dmod-bg-deepest: #0e1018;   /* server list, behind everything */
+  --dmod-bg-deep:    #141824;   /* channel list, sidebars */
+  --dmod-bg:         #1a1f2e;   /* chat area */
+  --dmod-bg-raised:  #222838;   /* popups, menus, message box */
+  --dmod-accent:     #ff7a59;   /* buttons, links, highlights */
+}
+
+/* ---------------------------------------------------------------- applied to Discord */
+html.theme-dark, .theme-dark,
+html.theme-darker, .theme-darker,
+html.theme-midnight, .theme-midnight {
+  /* older names */
+  --background-tertiary:       var(--dmod-bg-deepest) !important;
+  --background-secondary:      var(--dmod-bg-deep) !important;
+  --background-secondary-alt:  var(--dmod-bg-deep) !important;
+  --background-primary:        var(--dmod-bg) !important;
+  --background-floating:       var(--dmod-bg-raised) !important;
+  --channeltextarea-background: var(--dmod-bg-raised) !important;
+
+  /* newer names */
+  --background-base-lowest:    var(--dmod-bg-deepest) !important;
+  --background-base-lower:     var(--dmod-bg-deep) !important;
+  --background-base-low:       var(--dmod-bg-deep) !important;
+  --chat-background-default:   var(--dmod-bg) !important;
+  --background-surface-high:   var(--dmod-bg-raised) !important;
+  --background-surface-higher: var(--dmod-bg-raised) !important;
+  --background-surface-highest: var(--dmod-bg-raised) !important;
+
+  /* accent */
+  --brand-500:        var(--dmod-accent) !important;
+  --brand-experiment: var(--dmod-accent) !important;
+  --text-link:        var(--dmod-accent) !important;
+}
+
+/* These don't depend on Discord's variable names, so they always show. */
+::selection {
+  background: var(--dmod-accent);
+  color: #fff;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--dmod-accent) !important;
+  border-radius: 8px !important;
+}
