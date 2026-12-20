@@ -5,7 +5,7 @@
 // setInterval/addEventListener: they clean up by themselves when a new version loads.
 // If this file has a mistake, the app tells you and keeps running the last version that worked.
 
-const VERSION = 'glass 5';     // change this and commit to see a live update arrive
+const VERSION = 'glass 6';     // change this and commit to see a live update arrive
 
 // ---------------------------------------------------------------- settings
 // Phone held upright: chat fills the screen and servers/channels slide in from the left.
@@ -245,6 +245,21 @@ if (DMod.onBack) {
     if (!open) { setOpen(true); return true; }
     return 'exit';
   });
+}
+
+// ---------------------------------------------------------------- no pop-out windows
+// The app is one window, so a pop-out would replace Discord itself. Block it even if
+// something still asks for one (the buttons are hidden in mod.css).
+if (android) {
+  const realOpen = window.open;
+  window.open = function (url, ...rest) {
+    if (!url || url === 'about:blank' || /popout/i.test(String(url))) {
+      DMod.toast("Pop-out windows don't work in this app");
+      return null;
+    }
+    return realOpen.call(window, url, ...rest);
+  };
+  DMod.onCleanup(() => { window.open = realOpen; });
 }
 
 // ---------------------------------------------------------------- start

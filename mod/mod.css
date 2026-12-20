@@ -202,6 +202,11 @@ button:is([class*="colorBrand_"], [class*="brand_"]):not([aria-label]),
 }
 ::-webkit-scrollbar-track { background: transparent !important; }
 
+/* "Pop Out" (calls, chat): opens a second window, which this app can't do; it breaks the page */
+[aria-label="Pop Out" i], [aria-label="Popout" i], [aria-label="Pop out" i], [aria-label^="Pop Out " i] {
+  display: none !important;
+}
+
 /* things mod.js was asked to hide (Nitro/Shop/Quests links, promo banners, download button) */
 [data-dmod-hide] { display: none !important; }
 
