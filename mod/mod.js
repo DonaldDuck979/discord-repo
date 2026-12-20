@@ -5,7 +5,7 @@
 // setInterval/addEventListener: they clean up by themselves when a new version loads.
 // If this file has a mistake, the app tells you and keeps running the last version that worked.
 
-const VERSION = 'glass 6';     // change this and commit to see a live update arrive
+const VERSION = 'glass 7';     // change this and commit to see a live update arrive
 
 // ---------------------------------------------------------------- settings
 // Phone held upright: chat fills the screen and servers/channels slide in from the left.
@@ -16,6 +16,7 @@ const LANDSCAPE_WIDTH = 0;     // sideways: the normal desktop layout, at real s
 const HIDE_STORE_LINKS = true;      // Nitro Home, Shop, Quests in the DM list
 const HIDE_PROMOS = true;           // quest / game promo bars above your user panel
 const HIDE_DOWNLOAD_BUTTON = true;  // "Download Apps" at the bottom of the server list
+const NO_AUTO_KEYBOARD = true;      // phone: opening a chat doesn't pop up the keyboard
 
 // ---------------------------------------------------------------- finding Discord's pieces
 // Discord's class names look like "sidebar_pog62O": a name plus a code that changes now and
@@ -260,6 +261,49 @@ if (android) {
     return realOpen.call(window, url, ...rest);
   };
   DMod.onCleanup(() => { window.open = realOpen; });
+}
+
+// ---------------------------------------------------------------- no surprise keyboard
+// Discord puts the cursor in the message box whenever a chat opens, which pops up the phone
+// keyboard. Skip that when it comes from opening a chat (or coming back to the app). Tapping
+// the message box, Reply or Edit still opens the keyboard, since those don't change the page.
+if (android && NO_AUTO_KEYBOARD) {
+  let lastNav = Date.now();
+  let lastBoxTap = 0;
+  const navigated = () => { lastNav = Date.now(); };
+  const isMessageBox = (el) =>
+    !!el && el.nodeType === 1 && !!el.closest('[role="textbox"][contenteditable="true"], [contenteditable="true"][data-slate-editor]');
+  const shouldBlock = () => Date.now() - lastNav < 1500 && Date.now() - lastBoxTap > 1000;
+
+  const realPush = history.pushState;
+  const realReplace = history.replaceState;
+  history.pushState = function () { navigated(); return realPush.apply(this, arguments); };
+  history.replaceState = function () {
+    if (arguments[2] && String(arguments[2]) !== location.href) navigated();
+    return realReplace.apply(this, arguments);
+  };
+  DMod.on(window, 'popstate', navigated);
+  DMod.on(document, 'visibilitychange', () => { if (!document.hidden) navigated(); });
+
+  DMod.on(document, 'pointerdown', (e) => { if (isMessageBox(e.target)) lastBoxTap = Date.now(); }, true);
+
+  const realFocus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function () {
+    if (isMessageBox(this) && shouldBlock()) return;
+    return realFocus.apply(this, arguments);
+  };
+  // In case Discord focuses some other way.
+  DMod.on(document, 'focusin', (e) => {
+    if (isMessageBox(e.target) && shouldBlock()) e.target.blur();
+  }, true);
+  // If the keyboard was already up when the mod started, put it away.
+  if (isMessageBox(document.activeElement) && Date.now() - lastBoxTap > 1000) document.activeElement.blur();
+
+  DMod.onCleanup(() => {
+    history.pushState = realPush;
+    history.replaceState = realReplace;
+    HTMLElement.prototype.focus = realFocus;
+  });
 }
 
 // ---------------------------------------------------------------- start
