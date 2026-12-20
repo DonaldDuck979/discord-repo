@@ -5,7 +5,7 @@
 // setInterval/addEventListener: they clean up by themselves when a new version loads.
 // If this file has a mistake, the app tells you and keeps running the last version that worked.
 
-const VERSION = 'glass 2';     // change this and commit to see a live update arrive
+const VERSION = 'glass 3';     // change this and commit to see a live update arrive
 
 // ---------------------------------------------------------------- settings
 // Phone held upright: chat fills the screen and servers/channels slide in from the left.
@@ -108,12 +108,13 @@ function scan() {
 }
 
 // ---------------------------------------------------------------- phone layout
+// (Discord rewrites <html>'s class list, so the layout state is kept in data- attributes.)
 let open = false;
 
 // If Discord still keeps the panel's old space next to the chat, pin the chat to full width.
 function fitPage() {
   const page = document.querySelector('[data-dmod="page"]');
-  if (!page || !html.classList.contains('dmod-phone') || page.dataset.dmodFix) return;
+  if (!page || !html.hasAttribute('data-dmod-phone') || page.dataset.dmodFix) return;
   const r = page.getBoundingClientRect();
   if (r.width > 0 && (r.left > 4 || r.right < innerWidth - 4)) page.dataset.dmodFix = 'pin';
 }
@@ -137,14 +138,14 @@ function layoutReport() {
 }
 
 function setOpen(want) {
-  open = !!want && html.classList.contains('dmod-phone');
-  html.classList.toggle('dmod-open', open);
+  open = !!want && html.hasAttribute('data-dmod-phone');
+  html.toggleAttribute('data-dmod-open', open);
 }
 
 function applyMode() {
   const phone = android && DMod.isPortrait();
   if (android) DMod.setViewportWidth(phone ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH);
-  html.classList.toggle('dmod-phone', phone);
+  html.toggleAttribute('data-dmod-phone', phone);
   if (!phone) setOpen(false);
   const page = document.querySelector('[data-dmod="page"]');
   if (page) delete page.dataset.dmodFix;   // measure again in the new orientation
@@ -187,7 +188,7 @@ function scrollsSideways(el) {
 let touch = null;
 DMod.on(document, 'touchstart', (e) => {
   touch = null;
-  if (!html.classList.contains('dmod-phone') || e.touches.length !== 1) return;
+  if (!html.hasAttribute('data-dmod-phone') || e.touches.length !== 1) return;
   const t = e.touches[0];
   if (!open && t.clientX < 24) return;
   if (e.target.closest('[role="dialog"], [role="menu"], [role="slider"], input[type="range"]')) return;
@@ -239,7 +240,7 @@ if (DMod.onBack) {
   DMod.onBack(() => {
     const popup = Array.from(document.querySelectorAll('[role="dialog"], [role="menu"]')).find(visible);
     if (popup) { pressEscape(); return true; }
-    if (!html.classList.contains('dmod-phone')) return false;
+    if (!html.hasAttribute('data-dmod-phone')) return false;
     if (!open) { setOpen(true); return true; }
     return 'exit';
   });
@@ -258,7 +259,8 @@ DMod.observe(() => {
 });
 
 DMod.onCleanup(() => {
-  html.classList.remove('dmod-phone', 'dmod-open');
+  html.removeAttribute('data-dmod-phone');
+  html.removeAttribute('data-dmod-open');
   document.querySelectorAll('[data-dmod]').forEach((el) => el.removeAttribute('data-dmod'));
   document.querySelectorAll('[data-dmod-hide]').forEach((el) => el.removeAttribute('data-dmod-hide'));
   document.querySelectorAll('[data-dmod-fix]').forEach((el) => el.removeAttribute('data-dmod-fix'));
