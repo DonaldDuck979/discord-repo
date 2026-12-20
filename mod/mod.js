@@ -5,7 +5,7 @@
 // setInterval/addEventListener: they clean up by themselves when a new version loads.
 // If this file has a mistake, the app tells you and keeps running the last version that worked.
 
-const VERSION = 'glass 1';     // change this and commit to see a live update arrive
+const VERSION = 'glass 2';     // change this and commit to see a live update arrive
 
 // ---------------------------------------------------------------- settings
 // Phone held upright: chat fills the screen and servers/channels slide in from the left.
@@ -58,13 +58,22 @@ function scan() {
     tag(sidebar, 'sidebar');
     const page = Array.from(sidebar.parentElement.children).find((c) => has(c, 'page'));
     tag(page, 'page');
+    tag(sidebar.parentElement, 'content');
     tag(find('panels', sidebar), 'panels');
     // The dim layer must sit right next to the panel, or it would cover it.
     if (scrim.nextElementSibling !== sidebar) sidebar.parentElement.insertBefore(scrim, sidebar);
   }
 
   const trailing = find('trailing');
-  tag(trailing && up(trailing, 'bar'), 'topbar');
+  const topbar = trailing && up(trailing, 'bar');
+  tag(topbar, 'topbar');
+  // The ☰ button lives in the top bar, so nothing in Discord can cover it.
+  if (topbar && menu.parentElement !== topbar) {
+    if (getComputedStyle(topbar).position === 'static') topbar.style.position = 'relative';
+    topbar.prepend(menu);
+  }
+
+  fitPage();
 
   if (!document.querySelector('[data-dmod="bg"]')) {
     for (const el of document.querySelectorAll('[class*="bg_"]')) {
@@ -101,6 +110,32 @@ function scan() {
 // ---------------------------------------------------------------- phone layout
 let open = false;
 
+// If Discord still keeps the panel's old space next to the chat, pin the chat to full width.
+function fitPage() {
+  const page = document.querySelector('[data-dmod="page"]');
+  if (!page || !html.classList.contains('dmod-phone') || page.dataset.dmodFix) return;
+  const r = page.getBoundingClientRect();
+  if (r.width > 0 && (r.left > 4 || r.right < innerWidth - 4)) page.dataset.dmodFix = 'pin';
+}
+
+// Hold the ☰ button to see what the layout looks like (send a screenshot if something's off).
+function layoutReport() {
+  const info = (el) => {
+    if (!el) return 'missing';
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return Math.round(r.left) + '→' + Math.round(r.right) + ' ' + cs.display + ' ' + cs.position;
+  };
+  const content = document.querySelector('[data-dmod="content"]');
+  const cs = content && getComputedStyle(content);
+  return 'width ' + innerWidth +
+    ' | page ' + info(document.querySelector('[data-dmod="page"]')) +
+    ' | panel ' + info(document.querySelector('[data-dmod="sidebar"]')) +
+    ' | content ' + info(content) +
+    (cs && cs.display === 'grid' ? ' cols ' + cs.gridTemplateColumns + ' areas ' + cs.gridTemplateAreas : '') +
+    ' | fix ' + ((document.querySelector('[data-dmod="page"]') || {}).dataset || {}).dmodFix;
+}
+
 function setOpen(want) {
   open = !!want && html.classList.contains('dmod-phone');
   html.classList.toggle('dmod-open', open);
@@ -111,6 +146,9 @@ function applyMode() {
   if (android) DMod.setViewportWidth(phone ? PORTRAIT_WIDTH : LANDSCAPE_WIDTH);
   html.classList.toggle('dmod-phone', phone);
   if (!phone) setOpen(false);
+  const page = document.querySelector('[data-dmod="page"]');
+  if (page) delete page.dataset.dmodFix;   // measure again in the new orientation
+  setTimeout(fitPage, 400);
 }
 
 // ☰ button and the dim layer behind the open panel
@@ -118,7 +156,15 @@ const menu = document.createElement('button');
 menu.id = 'dmod-menu';
 menu.setAttribute('aria-label', 'Servers and channels');
 menu.innerHTML = '<span></span><span></span><span></span>';
-menu.addEventListener('click', () => setOpen(!open));
+let holdTimer = 0;
+let held = false;
+menu.addEventListener('pointerdown', () => {
+  held = false;
+  holdTimer = setTimeout(() => { held = true; DMod.toast(layoutReport(), 12000); }, 700);
+});
+menu.addEventListener('pointerup', () => clearTimeout(holdTimer));
+menu.addEventListener('pointercancel', () => clearTimeout(holdTimer));
+menu.addEventListener('click', () => { if (!held) setOpen(!open); });
 DMod.add(menu, document.body);
 
 const scrim = document.createElement('div');
@@ -215,6 +261,7 @@ DMod.onCleanup(() => {
   html.classList.remove('dmod-phone', 'dmod-open');
   document.querySelectorAll('[data-dmod]').forEach((el) => el.removeAttribute('data-dmod'));
   document.querySelectorAll('[data-dmod-hide]').forEach((el) => el.removeAttribute('data-dmod-hide'));
+  document.querySelectorAll('[data-dmod-fix]').forEach((el) => el.removeAttribute('data-dmod-fix'));
 });
 
 DMod.toast('Mod running: ' + VERSION);

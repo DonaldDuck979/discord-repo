@@ -62,6 +62,13 @@ html.custom-theme-background, .custom-theme-background {
   --brand-experiment: var(--dmod-accent-2) !important;
   --text-link: var(--dmod-accent) !important;
 
+  /* text in lists: brighter so it reads on glass */
+  --channels-default: rgba(225, 244, 255, .86) !important;
+  --interactive-normal: rgba(225, 244, 255, .86) !important;
+  --interactive-muted: rgba(200, 230, 250, .50) !important;
+  --text-muted: rgba(205, 232, 250, .72) !important;
+  --channel-icon: rgba(205, 232, 250, .72) !important;
+
   /* lines */
   --border-subtle: rgba(255, 255, 255, 0.10) !important;
   --border-normal: rgba(255, 255, 255, 0.16) !important;
@@ -113,7 +120,9 @@ html, body, #app-mount, [data-dmod="bg"] {
 
 /* server + channel list */
 [data-dmod="sidebar"] {
-  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 40%, rgba(120,220,255,.06)) !important;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,0) 35%),
+    rgba(4, 26, 50, .72) !important;
   -webkit-backdrop-filter: var(--dmod-glass-blur);
   backdrop-filter: var(--dmod-glass-blur);
   border: 1px solid var(--dmod-glass-edge);
@@ -217,10 +226,25 @@ html.dmod-phone [data-dmod="sidebar"] {
 html.dmod-phone.dmod-open [data-dmod="sidebar"] { transform: none; }
 
 html.dmod-phone [data-dmod="page"] {
+  grid-column: 1 / -1 !important;   /* if Discord lays things out in a grid, span all of it */
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
   border-radius: 0 !important;
+}
+html.dmod-phone [data-dmod="content"] {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+/* last resort when Discord still saves room for the panel: pin the chat to the full width */
+html.dmod-phone [data-dmod="page"][data-dmod-fix="pin"] {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: var(--custom-app-top-bar-height, 44px) !important;
+  bottom: 0 !important;
+  width: auto !important;
+  z-index: 1;
 }
 
 /* the dim layer behind the open panel */
@@ -240,9 +264,10 @@ html.dmod-phone.dmod-open #dmod-scrim { opacity: 1; pointer-events: auto; }
 /* ☰ button in the top bar */
 #dmod-menu {
   display: none;
-  position: fixed;
-  z-index: 301;
-  top: 4px;
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  margin-top: -18px;
   left: 8px;
   width: 36px;
   height: 36px;
